@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengumuman Kelulusan SMAN 8 Tanjung Jabung Timur</title>
+
+  <!-- SheetJS untuk parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+  <style>
+    body{font-family:Arial;background:#f4f7fb;margin:0;padding:20px}
+    .container{max-width:700px;margin:auto;background:#fff;padding:25px;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,0.1)}
+    h1{text-align:center;color:#163b7a}
+    input,button{padding:12px;margin-top:10px;border-radius:8px;border:1px solid #ccc;width:100%}
+    button{background:#163b7a;color:#fff;font-weight:bold;cursor:pointer}
+    .result{margin-top:20px;padding:15px;border-radius:10px;display:none}
+    .lulus{background:#e8f8f1;color:#13795b}
+    .tidak{background:#fdecec;color:#b42318}
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Pengumuman Kelulusan<br>SMAN 8 Tanjung Jabung Timur</h1>
+
+  <input type="text" id="nisn" placeholder="Masukkan NISN">
+  <button onclick="cariData()">Cek Kelulusan</button>
+
+  <div id="result" class="result"></div>
+</div>
+
+<script>
+// ================================
+// CONFIG GOOGLE SHEETS
+// ================================
+// 1. Upload Excel ke Google Sheets
+// 2. Klik Share → Anyone with link (Viewer)
+// 3. Ambil ID dari URL
+// Contoh URL:
+// https://docs.google.com/spreadsheets/d/ID_SHEET/edit
+
+const SHEET_ID = "GANTI_DENGAN_ID_GOOGLE_SHEET";
+const SHEET_NAME = "Sheet1";
+
+// URL CSV dari Google Sheets
+const URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${SHEET_NAME}`;
+
+let dataSiswa = [];
+
+// Ambil data dari Google Sheets
+async function loadData(){
+  try{
+    const res = await fetch(URL);
+    const csv = await res.text();
+
+    const workbook = XLSX.read(csv, {type:'string'});
+    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+    dataSiswa = XLSX.utils.sheet_to_json(sheet);
+
+    console.log("Data berhasil dimuat", dataSiswa);
+  }catch(err){
+    alert("Gagal ambil data dari Google Sheets!");
+    console.error(err);
+  }
+}
+
+loadData();
+
+// Fungsi cari
+function cariData(){
+  const nisn = document.getElementById('nisn').value.trim();
+  const resultBox = document.getElementById('result');
+
+  const hasil = dataSiswa.find(s => String(s.NISN) === nisn);
+
+  if(hasil){
+    resultBox.style.display = 'block';
+    resultBox.className = 'result lulus';
+    resultBox.innerHTML = `
+      <b>Nama:</b> ${hasil.Nama}<br>
+      <b>NISN:</b> ${hasil.NISN}<br>
+      <b>Kelas:</b> ${hasil.Kelas}<br>
+      <b>Status:</b> ${hasil.Status}<br>
+      <b>Keterangan:</b> ${hasil.Keterangan}
+    `;
+  } else {
+    resultBox.style.display = 'block';
+    resultBox.className = 'result tidak';
+    resultBox.innerHTML = 'Data tidak ditemukan!';
+  }
+}
+</script>
+
+</body>
+</html>
